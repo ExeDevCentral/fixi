@@ -28,12 +28,14 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
         
         {/* Brand Logo & Minimalist Corporate Monogram */}
-        <div 
+        <button
+          type="button"
           onClick={() => onChangeViewMode?.('APP_FIRST')}
-          className="flex items-center gap-3.5 cursor-pointer group"
+          aria-label="FIXI — Ir al simulador de despacho en vivo"
+          className="flex items-center gap-3.5 cursor-pointer group text-left rounded-xl"
         >
           <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-b from-white/[0.12] to-white/[0.02] border border-white/[0.15] shadow-inner group-hover:border-emerald-500/50 transition-all duration-300">
-            <Wrench className="w-4 h-4 text-emerald-400 stroke-[2.2]" />
+            <Wrench className="w-4 h-4 text-emerald-400 stroke-[2.2]" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
@@ -41,7 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 FIXI
               </span>
               <span className="text-[10px] font-mono tracking-wider uppercase text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md flex items-center gap-1.5">
-                <span className="status-dot-live"></span>
+                <span className="status-dot-live" aria-hidden="true"></span>
                 <span>SYSTEM v2</span>
               </span>
             </div>
@@ -49,12 +51,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               Infraestructura de Servicios Domiciliarios
             </span>
           </div>
-        </div>
+        </button>
 
         {/* Center Mode Switcher Capsule (Linear & Apple Style) */}
         {onChangeViewMode && (
-          <div className="hidden md:flex items-center glass-pill-container p-1 rounded-2xl">
+          <nav
+            aria-label="Selector de modo de plataforma"
+            className="hidden md:flex items-center glass-pill-container p-1 rounded-2xl"
+          >
             <button
+              type="button"
+              aria-pressed={activeViewMode === 'APP_FIRST'}
               onClick={() => onChangeViewMode('APP_FIRST')}
               className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${
                 activeViewMode === 'APP_FIRST'
@@ -62,11 +69,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Sparkles className={`w-3.5 h-3.5 ${activeViewMode === 'APP_FIRST' ? 'text-slate-950' : 'text-emerald-400'}`} />
+              <Sparkles className={`w-3.5 h-3.5 ${activeViewMode === 'APP_FIRST' ? 'text-slate-950' : 'text-emerald-400'}`} aria-hidden="true" />
               <span>Simulador en Vivo</span>
             </button>
 
             <button
+              type="button"
+              aria-pressed={activeViewMode === 'DIRECTORY'}
               onClick={() => onChangeViewMode('DIRECTORY')}
               className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-medium transition-all ${
                 activeViewMode === 'DIRECTORY'
@@ -74,10 +83,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <LayoutGrid className="w-3.5 h-3.5" />
+              <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Directorio Profesional</span>
             </button>
-          </div>
+          </nav>
         )}
 
         {/* Actions Suite */}
@@ -94,9 +103,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <button
+            type="button"
             onClick={onOpenSupport}
             className="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] text-slate-300 border border-white/[0.07] text-xs font-medium flex items-center gap-1.5 transition-colors"
             title="Soporte y Garantías"
+            aria-label="Abrir soporte y garantía FIXI"
           >
             <HelpCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             <span className="hidden md:inline">Garantía FIXI</span>

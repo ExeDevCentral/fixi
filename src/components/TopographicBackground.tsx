@@ -10,7 +10,12 @@ export const TopographicBackground: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animationFrameId: number;
+    let animationFrameId = 0;
+    const motionQuery =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let prefersReducedMotion = Boolean(motionQuery?.matches);
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
@@ -18,6 +23,9 @@ export const TopographicBackground: React.FC = () => {
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      if (prefersReducedMotion) {
+        renderFrame();
+      }
     };
 
     window.addEventListener('resize', handleResize);
@@ -34,8 +42,10 @@ export const TopographicBackground: React.FC = () => {
       length: 0.15 + Math.random() * 0.1,
     }));
 
-    const render = () => {
-      time += 0.004;
+    const renderFrame = () => {
+      if (!prefersReducedMotion) {
+        time += 0.004;
+      }
 
       ctx.clearRect(0, 0, width, height);
 
@@ -83,42 +93,44 @@ export const TopographicBackground: React.FC = () => {
         ctx.lineWidth = i % 3 === 0 ? 1.2 : 0.8;
         ctx.stroke();
 
-        // Render traveling light pulses on selected lines
-        pulses.forEach((pulse) => {
-          if (pulse.lineIndex === i) {
-            pulse.progress += pulse.speed;
-            if (pulse.progress > 1.2) {
-              pulse.progress = -0.2;
-              pulse.lineIndex = Math.floor(Math.random() * lineCount);
-            }
-
-            const startIndex = Math.max(0, Math.floor((pulse.progress - pulse.length) * segments));
-            const endIndex = Math.min(segments, Math.floor(pulse.progress * segments));
-
-            if (startIndex < endIndex && startIndex >= 0 && endIndex < points.length) {
-              ctx.beginPath();
-              ctx.moveTo(points[startIndex].x, points[startIndex].y);
-              for (let k = startIndex + 1; k <= endIndex; k++) {
-                ctx.lineTo(points[k].x, points[k].y);
+        // Render traveling light pulses on selected lines (only when motion allowed)
+        if (!prefersReducedMotion) {
+          pulses.forEach((pulse) => {
+            if (pulse.lineIndex === i) {
+              pulse.progress += pulse.speed;
+              if (pulse.progress > 1.2) {
+                pulse.progress = -0.2;
+                pulse.lineIndex = Math.floor(Math.random() * lineCount);
               }
 
-              // Glowing pulse gradient (emerald-tinted white pulse)
-              const pulseGradient = ctx.createLinearGradient(
-                points[startIndex].x,
-                points[startIndex].y,
-                points[endIndex].x,
-                points[endIndex].y
-              );
-              pulseGradient.addColorStop(0, 'rgba(16, 185, 129, 0)');
-              pulseGradient.addColorStop(0.5, 'rgba(52, 211, 153, 0.35)');
-              pulseGradient.addColorStop(1, 'rgba(255, 255, 255, 0.6)');
+              const startIndex = Math.max(0, Math.floor((pulse.progress - pulse.length) * segments));
+              const endIndex = Math.min(segments, Math.floor(pulse.progress * segments));
 
-              ctx.strokeStyle = pulseGradient;
-              ctx.lineWidth = 2;
-              ctx.stroke();
+              if (startIndex < endIndex && startIndex >= 0 && endIndex < points.length) {
+                ctx.beginPath();
+                ctx.moveTo(points[startIndex].x, points[startIndex].y);
+                for (let k = startIndex + 1; k <= endIndex; k++) {
+                  ctx.lineTo(points[k].x, points[k].y);
+                }
+
+                // Glowing pulse gradient (emerald-tinted white pulse)
+                const pulseGradient = ctx.createLinearGradient(
+                  points[startIndex].x,
+                  points[startIndex].y,
+                  points[endIndex].x,
+                  points[endIndex].y
+                );
+                pulseGradient.addColorStop(0, 'rgba(16, 185, 129, 0)');
+                pulseGradient.addColorStop(0.5, 'rgba(52, 211, 153, 0.35)');
+                pulseGradient.addColorStop(1, 'rgba(255, 255, 255, 0.6)');
+
+                ctx.strokeStyle = pulseGradient;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+              }
             }
-          }
-        });
+          });
+        }
       }
 
       // Soft radial focus mask (keeps center text ultra-readable, fades edges)
@@ -136,14 +148,27 @@ export const TopographicBackground: React.FC = () => {
 
       ctx.fillStyle = radialMask;
       ctx.fillRect(0, 0, width, height);
-
-      animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const loop = () => {
+      renderFrame();
+      if (!prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(loop);
+      }
+    };
+
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      cancelAnimationFrame(animationFrameId);
+      loop();
+    };
+
+    motionQuery?.addEventListener('change', handleMotionChange);
+    loop();
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      motionQuery?.removeEventListener('change', handleMotionChange);
       cancelAnimationFrame(animationFrameId);
     };
   }, []);

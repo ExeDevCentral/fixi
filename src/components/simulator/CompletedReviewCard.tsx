@@ -31,7 +31,12 @@ export const CompletedReviewCard: React.FC<CompletedReviewCardProps> = ({
   const [tip, setTip] = useState<number>(1000);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
 
+  const prefersReducedMotion = () =>
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     try {
       void confetti({
         particleCount: 70,
@@ -54,6 +59,7 @@ export const CompletedReviewCard: React.FC<CompletedReviewCardProps> = ({
 
   const handleSendFeedback = () => {
     setIsSubmitted(true);
+    if (prefersReducedMotion()) return;
     try {
       void confetti({
         particleCount: 50,
@@ -114,6 +120,8 @@ export const CompletedReviewCard: React.FC<CompletedReviewCardProps> = ({
               <button
                 key={star}
                 type="button"
+                aria-label={`Calificar con ${star} ${star === 1 ? 'estrella' : 'estrellas'}`}
+                aria-pressed={rating === star}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
                 onClick={() => setRating(star)}

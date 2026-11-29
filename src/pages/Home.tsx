@@ -222,15 +222,21 @@ export const Home: React.FC = () => {
   return (
     <div className="min-h-screen pb-24 md:pb-0 flex flex-col bg-[#06080d] text-slate-100 font-sans selection:bg-emerald-500 selection:text-black relative">
 
+      {/* Skip-to-content link (WCAG 2.2 AA) */}
+      <a href="#main-content" className="skip-to-content">
+        Saltar al contenido principal
+      </a>
+
       {/* Topographic organic relief lines with traveling pulse waves */}
       <TopographicBackground />
 
       {/* Floating demo tour launcher (Desktop >= md; en celular vive en el dock inferior) */}
       <button
+        type="button"
         onClick={() => setIsTourOpen(true)}
         className="hidden md:flex fixed bottom-4 left-4 z-40 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-xs items-center gap-2 shadow-xl shadow-sky-500/25 active:scale-95 transition-all"
       >
-        <PlayCircle className="w-4 h-4" />
+        <PlayCircle className="w-4 h-4" aria-hidden="true" />
         <span>Ver cómo funciona</span>
       </button>
 
@@ -242,6 +248,7 @@ export const Home: React.FC = () => {
         <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#090d16]/95 backdrop-blur-2xl shadow-[0_14px_36px_rgba(0,0,0,0.65)] p-1.5 grid grid-cols-5 items-center gap-1">
           <button
             type="button"
+            aria-pressed={activeViewMode === 'APP_FIRST'}
             onClick={() => setActiveViewMode('APP_FIRST')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-all ${
               activeViewMode === 'APP_FIRST'
@@ -249,12 +256,13 @@ export const Home: React.FC = () => {
                 : 'text-slate-400'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
             <span className="text-[10px] font-semibold mt-1 leading-none">Simulador</span>
           </button>
 
           <button
             type="button"
+            aria-pressed={activeViewMode === 'DIRECTORY'}
             onClick={() => setActiveViewMode('DIRECTORY')}
             className={`flex flex-col items-center justify-center py-1.5 rounded-xl transition-all ${
               activeViewMode === 'DIRECTORY'
@@ -262,7 +270,7 @@ export const Home: React.FC = () => {
                 : 'text-slate-400'
             }`}
           >
-            <LayoutGrid className="w-4 h-4" />
+            <LayoutGrid className="w-4 h-4" aria-hidden="true" />
             <span className="text-[10px] font-semibold mt-1 leading-none">Directorio</span>
           </button>
 
@@ -308,12 +316,13 @@ export const Home: React.FC = () => {
       />
 
       {/* Conditional View: App-First Engine vs Full Directory */}
-      {activeViewMode === 'APP_FIRST' ? (
-        <main className="flex-grow w-full py-4 sm:py-6">
-          <FixiSimulatorEngine onViewDirectory={() => setActiveViewMode('DIRECTORY')} />
-        </main>
-      ) : (
-        <>
+      <main id="main-content" tabIndex={-1} className="flex-grow w-full focus:outline-none">
+        {activeViewMode === 'APP_FIRST' ? (
+          <div className="w-full py-4 sm:py-6">
+            <FixiSimulatorEngine onViewDirectory={() => setActiveViewMode('DIRECTORY')} />
+          </div>
+        ) : (
+          <>
           {/* Header Switch Back Banner */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
             <div className="p-4 rounded-2xl obsidian-card flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-xl">
@@ -416,7 +425,8 @@ export const Home: React.FC = () => {
             </div>
           </div>
         </>
-      )}
+        )}
+      </main>
 
       {/* Modals */}
       <Suspense fallback={null}>

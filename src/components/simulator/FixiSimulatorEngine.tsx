@@ -18,6 +18,8 @@ import {
   ChevronRight,
   UserCheck,
   Check,
+  Copy,
+  Briefcase,
 } from 'lucide-react';
 
 import {
@@ -27,6 +29,13 @@ import {
   ServiceCategoryOption,
 } from '../../types/simulator.types';
 import { SERVICE_CATEGORIES, MOCK_SPECIALISTS } from '../../lib/mockSpecialists';
+import {
+  calculateEstimatedPrice,
+  calculateEstimatedEta,
+  generateSecurityPin,
+  formatARS,
+  formatElapsedTime,
+} from '../../lib/dispatch';
 import { EmailNotificationPreview } from './EmailNotificationPreview';
 import { PaymentGatewaySimulator } from './PaymentGatewaySimulator';
 import { CompletedReviewCard } from './CompletedReviewCard';
@@ -51,9 +60,21 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
 
   const [trackingView, setTrackingView] = useState<'APP' | 'EMAIL'>('APP');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [pinCopied, setPinCopied] = useState(false);
 
   const activeSpecialist: SpecialistProfile =
     MOCK_SPECIALISTS[selectedCategory.id] || MOCK_SPECIALISTS['electricidad'];
+
+  const priceBreakdown = calculateEstimatedPrice(
+    selectedCategory.defaultPrice,
+    urgency,
+    selectedZone
+  );
+  const estimatedEtaMinutes = calculateEstimatedEta(
+    activeSpecialist.tiempoLlegadaMinutos,
+    selectedZone,
+    urgency
+  );
 
   const [currentOrder, setCurrentOrder] = useState<FixiOrder>({
     id: 'ord-8129',
@@ -62,7 +83,7 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
     problemaSeleccionado: selectedProblem,
     zona: selectedZone,
     urgencia: urgency,
-    precioEstimado: selectedCategory.defaultPrice,
+    precioEstimado: priceBreakdown.total,
     pinSeguridad: '7482',
     createdAt: new Date().toISOString(),
   });
@@ -73,7 +94,7 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
   };
 
   const handleStartRequest = () => {
-    const generatedPin = Math.floor(1000 + Math.random() * 9000).toString();
+    const generatedPin = generateSecurityPin();
     const newOrder: FixiOrder = {
       id: `ord-${Math.floor(1000 + Math.random() * 9000)}`,
       categoriaId: selectedCategory.id,
@@ -81,12 +102,24 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
       problemaSeleccionado: selectedProblem,
       zona: selectedZone,
       urgencia: urgency,
-      precioEstimado: selectedCategory.defaultPrice,
+      precioEstimado: priceBreakdown.total,
       pinSeguridad: generatedPin,
       createdAt: new Date().toISOString(),
     };
     setCurrentOrder(newOrder);
+    setPinCopied(false);
     setStage('DISPATCHING');
+  };
+
+  const handleCopyPin = async () => {
+    try {
+      await navigator.clipboard.writeText(currentOrder.pinSeguridad);
+      setPinCopied(true);
+      setTimeout(() => setPinCopied(false), 2200);
+    } catch {
+      setPinCopied(true);
+      setTimeout(() => setPinCopied(false), 2200);
+    }
   };
 
   useEffect(() => {
@@ -99,7 +132,7 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
   }, [stage]);
 
   useEffect(() => {
-    let interval: any;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (stage === 'IN_PROGRESS') {
       interval = setInterval(() => {
         setElapsedSeconds((prev) => prev + 1);
@@ -107,7 +140,9 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
     } else {
       setElapsedSeconds(0);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [stage]);
 
   const handleRestart = () => {
@@ -134,13 +169,6 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
         return <Wrench className={className} />;
     }
   };
-
-  const formatARS = (val: number) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS',
-      maximumFractionDigits: 0,
-    }).format(val);
 
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-6 sm:py-10">
@@ -221,7 +249,9 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                   const isSelected = selectedCategory.id === cat.id;
                   return (
                     <button
+                      type="button"
                       key={cat.id}
+                      aria-pressed={isSelected}
                       onClick={() => handleSelectCategory(cat)}
                       className={`p-4 rounded-2xl text-left transition-all flex flex-col justify-between gap-3 ${
                         isSelected
@@ -264,7 +294,9 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                   const isSelected = selectedProblem === prob;
                   return (
                     <button
+                      type="button"
                       key={prob}
+                      aria-pressed={isSelected}
                       onClick={() => setSelectedProblem(prob)}
                       className={`text-xs px-3.5 py-2 rounded-xl transition-all ${
                         isSelected
@@ -280,14 +312,18 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
             </div>
 
             {/* Zone and urgency selector row */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-semibold">
+                <label
+                  htmlFor="fixi-zone-select"
+                  className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-semibold"
+                >
                   UBICACIÓN EN ROSARIO & REGIÓN
                 </label>
                 <div className="relative">
-                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+                  <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" aria-hidden="true" />
                   <select
+                    id="fixi-zone-select"
                     value={selectedZone}
                     onChange={(e) => setSelectedZone(e.target.value)}
                     className="w-full bg-black/40 border border-white/[0.09] rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-white/30 outline-none appearance-none font-medium"
@@ -303,13 +339,15 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-semibold">
+                <span className="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-2 font-semibold">
                   PLAZO DE ATENCIÓN
-                </label>
+                </span>
                 <div className="grid grid-cols-3 gap-2">
                   {(['Urgente 30 min', 'Hoy Mismo', 'Coordinar Horario'] as const).map((urg) => (
                     <button
+                      type="button"
                       key={urg}
+                      aria-pressed={urgency === urg}
                       onClick={() => setUrgency(urg)}
                       className={`text-xs py-3 px-2 rounded-xl text-center transition-all ${
                         urgency === urg
@@ -320,6 +358,78 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                       {urg}
                     </button>
                   ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Live Dynamic Tariff & ETA Breakdown Bar */}
+            <div
+              aria-live="polite"
+              className="mb-8 rounded-2xl bg-black/40 border border-white/[0.08] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            >
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    TARIFA BASE
+                  </div>
+                  <div className="font-mono font-semibold text-slate-200 tabular-nums">
+                    {formatARS(priceBreakdown.basePrice)}
+                  </div>
+                </div>
+
+                {priceBreakdown.urgencyDelta !== 0 && (
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      {priceBreakdown.urgencyDelta > 0 ? 'GUARDIA URGENTE' : 'BONIF. PROGRAMADA'}
+                    </div>
+                    <div
+                      className={`font-mono font-semibold tabular-nums ${
+                        priceBreakdown.urgencyDelta > 0 ? 'text-amber-300' : 'text-emerald-400'
+                      }`}
+                    >
+                      {priceBreakdown.urgencyDelta > 0 ? '+' : ''}
+                      {formatARS(priceBreakdown.urgencyDelta)}
+                    </div>
+                  </div>
+                )}
+
+                {priceBreakdown.zoneDelta > 0 && (
+                  <div>
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      TRASLADO {selectedZone.toUpperCase()}
+                    </div>
+                    <div className="font-mono font-semibold text-slate-200 tabular-nums">
+                      +{formatARS(priceBreakdown.zoneDelta)}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    COMISIÓN FIXI
+                  </div>
+                  <div className="font-mono font-semibold text-emerald-400 tabular-nums">$0</div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between lg:justify-end gap-6 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/[0.06]">
+                <div className="text-left lg:text-right">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    ARRIBO EST. EN {selectedZone.toUpperCase()}
+                  </div>
+                  <div className="text-sm font-mono font-bold text-emerald-400 tabular-nums flex items-center gap-1.5 lg:justify-end">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>~{estimatedEtaMinutes} min</span>
+                  </div>
+                </div>
+
+                <div className="text-right">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                    TOTAL ESTIMADO
+                  </div>
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-white tabular-nums tracking-tight">
+                    {formatARS(priceBreakdown.total)}
+                  </div>
                 </div>
               </div>
             </div>
@@ -485,8 +595,8 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                   {/* Arrival ETA Badge */}
                   <div className="bg-white/[0.03] border border-white/[0.09] p-4 rounded-2xl text-center shrink-0">
                     <div className="text-[10px] text-slate-400 uppercase font-mono">TIEMPO ESTIMADO</div>
-                    <div className="text-3xl font-bold text-white font-mono tracking-tight my-0.5">
-                      {activeSpecialist.tiempoLlegadaMinutos} min
+                    <div className="text-3xl font-bold text-white font-mono tracking-tight tabular-nums my-0.5">
+                      {estimatedEtaMinutes} min
                     </div>
                     <div className="text-[11px] text-slate-400">En ruta hacia {currentOrder.zona}</div>
                   </div>
@@ -496,25 +606,70 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
                     <div className="text-slate-400 text-[11px] mb-1 font-mono">DURACIÓN TRABAJO</div>
-                    <div className="text-base font-semibold text-white flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-slate-400" /> ~{activeSpecialist.tiempoEstimadoTrabajoMinutos} minutos
+                    <div className="text-base font-semibold text-white flex items-center gap-1.5 tabular-nums">
+                      <Clock className="w-4 h-4 text-slate-400" aria-hidden="true" /> ~{activeSpecialist.tiempoEstimadoTrabajoMinutos} minutos
                     </div>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
                     <div className="text-slate-400 text-[11px] mb-1 font-mono">PRESUPUESTO ESTIMADO</div>
-                    <div className="text-base font-semibold text-white flex items-center gap-1.5">
-                      <Zap className="w-4 h-4 text-emerald-400" /> {formatARS(currentOrder.precioEstimado)}
+                    <div className="text-base font-semibold text-white flex items-center gap-1.5 tabular-nums">
+                      <Zap className="w-4 h-4 text-emerald-400" aria-hidden="true" /> {formatARS(currentOrder.precioEstimado)}
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
-                    <div className="text-amber-300 font-mono text-[11px] font-semibold mb-1">PIN DE PUERTA</div>
-                    <div className="text-base font-bold text-white font-mono tracking-widest">
+                  <button
+                    type="button"
+                    onClick={handleCopyPin}
+                    aria-label={`Copiar PIN de puerta ${currentOrder.pinSeguridad}`}
+                    className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-amber-500/25 hover:border-amber-400/50 text-left transition-all group active:scale-[0.99]"
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-amber-300 font-mono text-[11px] font-semibold">
+                        PIN DE PUERTA
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono text-slate-400 group-hover:text-white transition-colors">
+                        {pinCopied ? (
+                          <>
+                            <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+                            <span className="text-emerald-400">Copiado</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" aria-hidden="true" />
+                            <span>Copiar</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    <div className="text-base font-bold text-white font-mono tracking-widest tabular-nums">
                       {currentOrder.pinSeguridad}
                     </div>
-                  </div>
+                  </button>
                 </div>
+
+                {/* Verified Mobile Tool-Kit Checklist */}
+                {activeSpecialist.herramientas.length > 0 && (
+                  <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-1.5">
+                        <Briefcase className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                        EQUIPAMIENTO VERIFICADO EN MÓVIL ({activeSpecialist.matricula})
+                      </span>
+                      <span className="text-[10px] font-mono text-emerald-400">Listo a bordo</span>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeSpecialist.herramientas.map((tool) => (
+                        <span
+                          key={tool}
+                          className="text-[11px] font-mono text-slate-200 bg-black/40 border border-white/[0.08] px-2.5 py-1 rounded-lg"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Action button to proceed to Arrival */}
                 <div className="pt-4 border-t border-white/[0.08] flex justify-end">
@@ -573,11 +728,8 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
               {/* Stopwatch Box */}
               <div className="bg-black/40 p-4 rounded-2xl border border-white/[0.08] text-right">
                 <div className="text-[10px] font-mono uppercase text-slate-400">CRONÓMETRO ACTIVO</div>
-                <div className="font-mono text-3xl font-bold text-white my-0.5 tracking-tight">
-                  {Math.floor(elapsedSeconds / 60)
-                    .toString()
-                    .padStart(2, '0')}
-                  :{(elapsedSeconds % 60).toString().padStart(2, '0')}
+                <div className="font-mono text-3xl font-bold text-white my-0.5 tracking-tight tabular-nums">
+                  {formatElapsedTime(elapsedSeconds)}
                 </div>
                 <div className="text-[10px] text-slate-400 font-mono">Estimación: ~{activeSpecialist.tiempoEstimadoTrabajoMinutos} min</div>
               </div>

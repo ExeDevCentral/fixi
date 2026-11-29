@@ -1,25 +1,94 @@
 <!doctype html>
-<html lang="es" class="dark">
+<html lang="es-AR" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes" />
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <!-- PWA & Mobile Web App Meta Tags -->
     <meta name="theme-color" content="#090d16" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Fixi" />
-    
+
     <!-- Primary SEO -->
-    <title>Fixi — Marketplace de Servicios Locales en Rosario</title>
-    <meta name="description" content="Encontrá jardineros, fletes, electricistas y plomeros de confianza en Rosario, Funes y Roldán. Contacto directo por WhatsApp sin comisiones." />
-    
-    <!-- Google Fonts: Outfit & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <title>Fixi — Especialistas Matriculados y Servicios Locales en Rosario</title>
+    <meta
+      name="description"
+      content="Encontrá electricistas matriculados, plomeros, cerrajeros 24hs, jardineros y fletes de confianza en Rosario, Funes, Roldán y Granadero Baigorria. Despacho con PIN de seguridad y contacto directo por WhatsApp sin comisiones."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://fixi-phi.vercel.app/" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Fixi" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content="https://fixi-phi.vercel.app/" />
+    <meta property="og:title" content="Fixi — Especialistas Matriculados y Servicios Locales en Rosario" />
+    <meta
+      property="og:description"
+      content="Despacho inteligente de electricistas, plomeros, cerrajeros, jardineros y fletes en Rosario, Funes y Roldán. PIN de puerta, matrícula verificada y pago custodiado."
+    />
+    <meta property="og:image" content="https://fixi-phi.vercel.app/pwa-512x512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Fixi — Servicios Locales en Rosario" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Fixi — Especialistas Matriculados y Servicios Locales en Rosario" />
+    <meta
+      name="twitter:description"
+      content="Encontrá electricistas, plomeros, cerrajeros 24hs, jardineros y fletes en Rosario, Funes y Roldán. Contacto directo sin comisiones."
+    />
+    <meta name="twitter:image" content="https://fixi-phi.vercel.app/pwa-512x512.png" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Fixi",
+        "url": "https://fixi-phi.vercel.app/",
+        "applicationCategory": "LifestyleApplication",
+        "operatingSystem": "Web, iOS, Android",
+        "inLanguage": "es-AR",
+        "description": "Plataforma de despacho inteligente y directorio de especialistas matriculados en Rosario, Funes, Roldán y Granadero Baigorria.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "ARS"
+        },
+        "provider": {
+          "@type": "LocalBusiness",
+          "name": "Fixi Servicios Digitales",
+          "url": "https://fixi-phi.vercel.app/",
+          "image": "https://fixi-phi.vercel.app/pwa-512x512.png",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Rosario",
+            "addressRegion": "Santa Fe",
+            "addressCountry": "AR"
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Rosario" },
+            { "@type": "City", "name": "Funes" },
+            { "@type": "City", "name": "Roldán" },
+            { "@type": "City", "name": "Granadero Baigorria" }
+          ]
+        }
+      }
+    </script>
+
+    <!-- Google Fonts: Inter, Outfit & Sora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body class="bg-[#090d16] text-slate-100 antialiased selection:bg-emerald-500 selection:text-black overflow-x-hidden">
     <div id="root"></div>

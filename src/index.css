@@ -17,6 +17,31 @@
     font-family: 'Sora', 'Inter', sans-serif;
     letter-spacing: -0.03em;
   }
+
+  :focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+  }
+}
+
+/* Skip to main content (WCAG 2.2 AA) */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.65rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+  color: #06080d;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+  transition: top 0.15s ease;
+}
+
+.skip-to-content:focus {
+  top: 1rem;
 }
 
 /* ===== Ambient Enterprise Background ===== */
@@ -147,5 +172,18 @@
   .service-chip {
     padding: 6px 12px !important;
     font-size: 0.85rem !important;
+  }
+}
+
+/* Respect user motion preferences (WCAG 2.2 AA) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .status-dot-live {
+    animation: none !important;
   }
 }

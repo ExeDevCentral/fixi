@@ -1,4 +1,4 @@
-import { Proveedor } from '../types/database.types';
+import type { Proveedor } from '../types/database.types';
 
 const EARTH_RADIUS_KM = 6371;
 
