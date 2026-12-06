@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Zap, MessageSquare, MapPin, Star } from 'lucide-react';
+import { DecodeText, Magnetic } from '@/components/fx';
 
 interface HeroProps {
   totalProviders: number;
@@ -25,7 +26,7 @@ export const Hero: React.FC<HeroProps> = ({
           className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs sm:text-sm font-extrabold mb-4 shadow-md backdrop-blur-md"
         >
           <Zap className="w-4 h-4 text-emerald-400 fill-emerald-400/30 shrink-0 animate-pulse" />
-          <span>Plataforma Inteligente de Servicios — Rosario y Región</span>
+          <DecodeText text="Plataforma Inteligente de Servicios — Rosario y Región" />
         </motion.div>
 
         {/* Main Headline */}
@@ -56,12 +57,14 @@ export const Hero: React.FC<HeroProps> = ({
           className="flex flex-wrap items-center justify-center gap-3 mb-8 w-full max-w-md"
         >
           {onOpenRequestJob && (
-            <button
-              onClick={onOpenRequestJob}
-              className="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-amber-500/25 active:scale-95 transition-all"
-            >
-              <span>Pedir Presupuesto / Alerta</span>
-            </button>
+            <Magnetic className="flex-1">
+              <button
+                onClick={onOpenRequestJob}
+                className="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-amber-500/25 active:scale-95 transition-all"
+              >
+                <span>Pedir Presupuesto / Alerta</span>
+              </button>
+            </Magnetic>
           )}
 
           {onOpenAddProvider && (

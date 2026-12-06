@@ -39,6 +39,7 @@ import {
 import { EmailNotificationPreview } from './EmailNotificationPreview';
 import { PaymentGatewaySimulator } from './PaymentGatewaySimulator';
 import { CompletedReviewCard } from './CompletedReviewCard';
+import { BorderBeam, DecodeText, Magnetic } from '@/components/fx';
 
 interface FixiSimulatorEngineProps {
   onViewDirectory: () => void;
@@ -223,13 +224,14 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
-            className="rounded-3xl obsidian-card p-6 sm:p-12 shadow-2xl relative overflow-hidden"
+            className="rounded-3xl obsidian-card fx-hairline fx-inner-highlight p-6 sm:p-12 shadow-2xl relative overflow-hidden"
           >
+            <BorderBeam color="#10b981" />
             {/* Header info */}
             <div className="max-w-2xl mb-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-slate-300 text-[11px] font-mono uppercase tracking-wider mb-3">
                 <span className="status-dot-live"></span>
-                <span>DESPACHO INTELIGENTE EN TIEMPO REAL</span>
+                <DecodeText text="DESPACHO INTELIGENTE EN TIEMPO REAL" />
               </div>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-[1.12] font-display">
                 Pedí un especialista con garantía y trazabilidad.
@@ -449,13 +451,15 @@ export const FixiSimulatorEngine: React.FC<FixiSimulatorEngineProps> = ({
                   Directorio Clásico
                 </button>
 
-                <button
-                  onClick={handleStartRequest}
-                  className="flex-1 sm:flex-initial px-7 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
-                >
-                  <span>Iniciar Despacho en Vivo</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                <Magnetic className="flex-1 sm:flex-initial">
+                  <button
+                    onClick={handleStartRequest}
+                    className="w-full px-7 py-3 rounded-xl bg-white hover:bg-slate-100 text-slate-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+                  >
+                    <span>Iniciar Despacho en Vivo</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </Magnetic>
               </div>
             </div>
           </motion.div>

@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, MessageCircle, Star, ShieldCheck, Tag, ExternalLink, Navigation, Timer } from 'lucide-react';
 import { Proveedor } from '../types/database.types';
+import { SpotlightCard } from '@/components/fx';
 
 interface ProviderCardProps {
   provider: Proveedor;
@@ -36,10 +37,10 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
     <motion.article
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -5 }}
       transition={{ duration: 0.25 }}
-      className="gradient-border rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 group shadow-xl hover:shadow-2xl hover:shadow-emerald-950/60 hover:-translate-y-1"
+      className="h-full"
     >
+      <SpotlightCard className="gradient-border rounded-2xl sm:rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 group shadow-xl hover:shadow-2xl hover:shadow-emerald-950/60 h-full">
       <div>
         {/* Header Photo */}
         <div className="relative h-44 w-full overflow-hidden bg-slate-900">
@@ -162,6 +163,7 @@ export const ProviderCard: React.FC<ProviderCardProps> = ({
           </button>
         )}
       </div>
+      </SpotlightCard>
     </motion.article>
   );
 };
